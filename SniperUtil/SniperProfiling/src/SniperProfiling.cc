@@ -200,27 +200,43 @@ bool SniperProfiling::initialize()
         *m_fDetails << "Event" << std::endl;
     }
 
+    m_initialized = true;
     return true;
 }
 
 bool SniperProfiling::finalize()
 {
-    if ( m_fDetails ) {
-        m_fDetails->close();
-        delete m_fDetails;
+    // IIncidentHandler unregisters its incidents on destruction.
+    delete m_beginEvtHdl;
+    m_beginEvtHdl = nullptr;
+    delete m_endEvtHdl;
+    m_endEvtHdl = nullptr;
+    delete m_beginAlgHdl;
+    m_beginAlgHdl = nullptr;
+    delete m_endAlgHdl;
+    m_endAlgHdl = nullptr;
+
+    delete m_fDetails;
+    m_fDetails = nullptr;
+
+    if (m_initialized)
+    {
+        printSummary();
+        m_initialized = false;
+        LogInfo << "finalized successfully" << std::endl;
     }
 
-    //unregist and delete the handlers
-    m_beginEvtHdl->unregist("BeginEvent");
-    m_endEvtHdl->unregist("EndEvent");
-    m_beginAlgHdl->unregist("BeginAlg");
-    m_endAlgHdl->unregist("EndAlg");
+    delete m_evtTimer;
+    m_evtTimer = nullptr;
+    for (auto& it : m_algTimer)
+        delete it.second;
+    m_algTimer.clear();
+    m_algName.clear();
+    return true;
+}
 
-    delete m_beginEvtHdl;
-    delete m_endEvtHdl;
-    delete m_beginAlgHdl;
-    delete m_endAlgHdl;
-
+void SniperProfiling::printSummary()
+{
     //hold the lock so that other logs will not insert into the profiling messages in multi-threading context
     SniperLog::Logger::lock();
 
@@ -262,13 +278,6 @@ bool SniperProfiling::finalize()
 
     // release the lock for logs
     SniperLog::Logger::unlock();
-
-    delete m_evtTimer;
-    for (auto& it : m_algTimer)
-        delete it.second;
-
-    LogInfo << "finalized successfully" << std::endl;
-    return true;
 }
 
 const SniperTimer* SniperProfiling::getAlgTimer(const std::string& algName) const

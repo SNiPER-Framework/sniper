@@ -45,20 +45,23 @@ public:
     const SniperTimer* getAlgTimer(const std::string& algName) const;
 
 private:
-    SniperTimer* m_evtTimer;
+    SniperTimer* m_evtTimer = nullptr;
     std::vector<std::string> m_algName;
     std::map<std::string, SniperTimer*> m_algTimer;
 
-    sp::BeginEvtHandler* m_beginEvtHdl;
-    sp::EndEvtHandler*   m_endEvtHdl;
-    sp::BeginAlgHandler* m_beginAlgHdl;
-    sp::EndAlgHandler*   m_endAlgHdl;
+    sp::BeginEvtHandler* m_beginEvtHdl = nullptr;
+    sp::EndEvtHandler*   m_endEvtHdl = nullptr;
+    sp::BeginAlgHandler* m_beginAlgHdl = nullptr;
+    sp::EndAlgHandler*   m_endAlgHdl = nullptr;
 
     // for writing details to a text file
     friend sp::EndEvtHandler;
     void dumpDetails();
 
+    void printSummary();
+
     bool m_saveDetails;
+    bool m_initialized = false;
     std::string m_fname;
     std::ofstream* m_fDetails;
 };
